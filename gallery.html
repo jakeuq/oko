@@ -1,0 +1,1136 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Галерея — ОКО</title>
+    <link rel="icon" type="image/png" href="images/logo-eye.png">
+    <style>
+        /* Основной шрифт интерфейса */
+        @font-face {
+            font-family: 'Irch';
+            src: url('Irch-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        /* Шрифт для текстовых блоков проекта */
+        @font-face {
+            font-family: 'Kurland';
+            src: url('Kurland-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            min-height: 100dvh;
+            background-color: #111317;
+            color: #f5f5f5;
+            font-family: 'Irch', sans-serif;
+            overflow-x: hidden;
+        }
+
+            body.modal-open {
+                overflow: hidden;
+            }
+
+        /* Фон из Figma */
+        .space-bg {
+            position: fixed;
+            inset: 0;
+            z-index: 0;
+            background-color: #111317;
+            background-image: url('images/bg.jpg');
+            background-size: cover;
+            background-position: center;
+            background-repeat: no-repeat;
+        }
+
+        /* Основной каркас страницы */
+        .page-wrapper {
+            position: relative;
+            z-index: 1;
+            min-height: 100dvh;
+            width: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(24px, 5vh, 56px) clamp(20px, 5vw, 72px);
+            transition: filter 0.45s ease, transform 0.45s ease;
+        }
+
+        body.modal-open .page-wrapper {
+            filter: blur(8px) brightness(0.6);
+            transform: scale(0.98);
+            pointer-events: none;
+        }
+
+        /* Верхняя кнопка «ГЛАВНАЯ» */
+        .nav-btn {
+            text-decoration: none;
+            color: #f5f5f5;
+            font-size: clamp(14px, 1.4vw, 20px);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: clamp(10px, 1.2vh, 14px) clamp(24px, 2.5vw, 36px);
+            border: 1px solid #f5f5f5;
+            border-radius: 999px;
+            background: transparent;
+            transition: background-color 0.3s ease, color 0.3s ease, transform 0.3s ease;
+        }
+
+            .nav-btn:hover {
+                background-color: #f5f5f5;
+                color: #111111;
+                transform: translateY(-2px);
+            }
+
+        /* Сетка с 4 карточками */
+        .cards-stage {
+            width: 100%;
+            max-width: 1240px;
+            display: grid;
+            grid-template-columns: repeat(4, minmax(0, 1fr));
+            gap: clamp(28px, 4.5vw, 72px);
+            align-items: center;
+            margin: clamp(32px, 6vh, 60px) 0;
+            perspective: 1200px;
+        }
+
+        .card-slot {
+            opacity: 0;
+            animation: emergeFromSpace 1.15s cubic-bezier(0.16, 1, 0.3, 1) forwards;
+            will-change: transform, opacity, filter;
+        }
+
+            .card-slot:nth-child(1) {
+                margin-top: 8px;
+                animation-delay: 0.1s;
+            }
+
+            .card-slot:nth-child(2) {
+                margin-top: -26px;
+                animation-delay: 0.25s;
+            }
+
+            .card-slot:nth-child(3) {
+                margin-top: 34px;
+                animation-delay: 0.4s;
+            }
+
+            .card-slot:nth-child(4) {
+                margin-top: -4px;
+                animation-delay: 0.55s;
+            }
+
+        @keyframes emergeFromSpace {
+            0% {
+                opacity: 0;
+                transform: translateY(45px) scale(0.76);
+                filter: blur(12px);
+            }
+
+            100% {
+                opacity: 1;
+                transform: translateY(0) scale(1);
+                filter: blur(0);
+            }
+        }
+
+        .card-float {
+            animation: floatSpace 6s ease-in-out infinite;
+            will-change: transform;
+        }
+
+        .card-slot:nth-child(1) .card-float {
+            animation-duration: 5.4s;
+            animation-delay: 0s;
+        }
+
+        .card-slot:nth-child(2) .card-float {
+            animation-duration: 6.2s;
+            animation-delay: -1.8s;
+        }
+
+        .card-slot:nth-child(3) .card-float {
+            animation-duration: 5.8s;
+            animation-delay: -3.2s;
+        }
+
+        .card-slot:nth-child(4) .card-float {
+            animation-duration: 6.5s;
+            animation-delay: -0.9s;
+        }
+
+        @keyframes floatSpace {
+            0%, 100% {
+                transform: translateY(0px);
+            }
+
+            50% {
+                transform: translateY(-9px);
+            }
+        }
+
+        .card-slot:hover .card-float {
+            animation-play-state: paused;
+        }
+
+        .card-link {
+            position: relative;
+            display: block;
+            width: 100%;
+            cursor: pointer;
+            text-decoration: none;
+            transform-style: preserve-3d;
+        }
+
+        .card-back {
+            position: absolute;
+            inset: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
+            z-index: 1;
+            opacity: 0;
+            transform: translate(0%, 0%) scale(0.95);
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), opacity 0.4s ease, filter 0.55s ease;
+            pointer-events: none;
+        }
+
+        .card-front {
+            position: relative;
+            display: block;
+            width: 100%;
+            height: auto;
+            z-index: 2;
+            filter: drop-shadow(0 18px 28px rgba(0, 0, 0, 0.55));
+            transition: transform 0.55s cubic-bezier(0.22, 1, 0.36, 1), filter 0.55s ease;
+        }
+
+        .card-link:hover .card-back,
+        .card-link:focus-visible .card-back {
+            opacity: 1;
+            transform: translate(15%, -10%) scale(1);
+            filter: drop-shadow(0 14px 26px rgba(255, 220, 150, 0.25));
+        }
+
+        .card-link:hover .card-front,
+        .card-link:focus-visible .card-front {
+            transform: translate(-3%, 3%) scale(1.02);
+            filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.72));
+        }
+
+        /* Нижний логотип глаза */
+        .footer-logo {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0.9;
+            transition: opacity 0.3s ease, transform 0.3s ease;
+        }
+
+            .footer-logo img {
+                width: clamp(46px, 5vw, 68px);
+                height: auto;
+                display: block;
+            }
+
+            .footer-logo:hover {
+                opacity: 1;
+                transform: scale(1.06);
+            }
+
+        /* ==========================================
+        РАСКРЫТИЕ КАРТОЧКИ (МОДАЛЬНОЕ ОКНО ПРОЕКТА)
+        ========================================== */
+        .project-modal {
+            position: fixed;
+            inset: 0;
+            z-index: 100;
+            background-color: rgba(10, 11, 15, 0.78);
+            overflow-y: auto;
+            overflow-x: hidden;
+            -webkit-overflow-scrolling: touch;
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.45s ease, visibility 0.45s ease;
+            padding: clamp(24px, 4vh, 44px) clamp(12px, 4vw, 40px) clamp(32px, 6vh, 64px);
+        }
+
+            .project-modal.is-open {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .modal-logo-link {
+            position: fixed;
+            top: clamp(16px, 3.5vh, 44px);
+            left: clamp(16px, 3vw, 44px);
+            z-index: 110;
+            display: inline-flex;
+            align-items: center;
+            transition: transform 0.3s ease;
+        }
+
+            .modal-logo-link:hover {
+                transform: scale(1.06);
+            }
+
+        .modal-logo {
+            width: clamp(36px, 4vw, 52px);
+            height: auto;
+            display: block;
+            filter: drop-shadow(0 2px 6px rgba(0, 0, 0, 0.35));
+            transition: filter 0.25s ease;
+        }
+
+        /* Строго чёрный логотип поверх светлых блоков */
+        .modal-logo-link.is-dark .modal-logo {
+            filter: brightness(0);
+        }
+
+        .modal-close-btn {
+            position: fixed;
+            top: clamp(16px, 3.5vh, 44px);
+            right: clamp(16px, 3vw, 44px);
+            z-index: 110;
+            font-family: 'Irch', sans-serif;
+            color: #f5f5f5;
+            font-size: clamp(12px, 1.1vw, 15px);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: 9px 22px;
+            border: 1px solid rgba(245, 245, 245, 0.75);
+            border-radius: 999px;
+            background: rgba(17, 19, 23, 0.72);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            cursor: pointer;
+            transition: background-color 0.25s ease, color 0.25s ease, transform 0.25s ease;
+        }
+
+            .modal-close-btn:hover {
+                background-color: #f5f5f5;
+                color: #111111;
+                transform: translateY(-1px);
+            }
+
+        .modal-sheet {
+            width: 100%;
+            max-width: 1040px;
+            margin: 0 auto;
+            background-color: #181a20;
+            border: 3px solid rgba(245, 238, 226, 0.9);
+            border-radius: clamp(16px, 2.2vw, 28px);
+            overflow: hidden;
+            box-shadow: 0 30px 80px rgba(0, 0, 0, 0.75);
+            transform: translateY(40px) scale(0.94);
+            opacity: 0;
+            transition: transform 0.55s cubic-bezier(0.16, 1, 0.3, 1), opacity 0.45s ease;
+        }
+
+        .project-modal.is-open .modal-sheet {
+            transform: translateY(0) scale(1);
+            opacity: 1;
+        }
+
+        .modal-content {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        /* Текстовые блоки проекта (Kurland Regular) */
+        .project-text-block {
+            width: 100%;
+            padding: clamp(32px, 6vw, 68px) clamp(24px, 6vw, 76px);
+            font-family: 'Kurland', sans-serif;
+            font-weight: 400;
+            user-select: text;
+            -webkit-user-select: text;
+        }
+
+            .project-text-block .pt-main-title {
+                font-size: clamp(22px, 3vw, 36px);
+                line-height: 1.2;
+                margin-bottom: clamp(14px, 2vw, 22px);
+                font-weight: 400;
+            }
+
+                .project-text-block .pt-main-title:last-child {
+                    margin-bottom: 0;
+                }
+
+            .project-text-block .pt-part-title {
+                font-size: clamp(18px, 2.2vw, 26px);
+                line-height: 1.25;
+                margin-bottom: clamp(24px, 3.5vw, 38px);
+                font-weight: 400;
+                opacity: 0.92;
+            }
+
+            .project-text-block .pt-section {
+                margin-bottom: clamp(20px, 3vw, 30px);
+            }
+
+                .project-text-block .pt-section:last-child {
+                    margin-bottom: 0;
+                }
+
+            .project-text-block .pt-section-title {
+                font-size: clamp(16px, 1.7vw, 21px);
+                line-height: 1.3;
+                margin-bottom: 8px;
+                font-weight: 400;
+                letter-spacing: 0.02em;
+            }
+
+            .project-text-block .pt-section-text {
+                font-size: clamp(14px, 1.35vw, 18px);
+                line-height: 1.55;
+                opacity: 0.94;
+                max-width: 78ch;
+                text-wrap: pretty;
+            }
+
+        /* Карточки брендов с палитрой (Задание 3) */
+        .pt-brands-grid {
+            display: grid;
+            grid-template-columns: repeat(2, minmax(0, 1fr));
+            gap: clamp(20px, 3vw, 36px);
+            margin-top: clamp(28px, 4vw, 44px);
+            align-items: start;
+        }
+
+        .pt-brand-card {
+            display: flex;
+            flex-direction: column;
+            gap: 14px;
+        }
+
+            .pt-brand-card img {
+                border-radius: 14px;
+                box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+            }
+
+        .pt-palette {
+            display: flex;
+            gap: 10px;
+            width: 100%;
+        }
+
+        .pt-swatch {
+            flex: 1;
+            height: clamp(22px, 2.6vw, 32px);
+            border-radius: 7px;
+            border: 1px solid rgba(252, 244, 236, 0.14);
+        }
+
+        /* Журнальная сетка плакатов (Задание 4) */
+        .pt-posters-masonry {
+            column-count: 2;
+            column-gap: clamp(18px, 2.6vw, 32px);
+            margin-top: clamp(24px, 3.5vw, 38px);
+        }
+
+        .pt-poster-item {
+            break-inside: avoid;
+            margin-bottom: clamp(18px, 2.6vw, 32px);
+            border-radius: 14px;
+            overflow: hidden;
+            box-shadow: 0 14px 30px rgba(37, 33, 33, 0.22), 0 4px 10px rgba(37, 33, 33, 0.12);
+            transition: transform 0.35s ease, box-shadow 0.35s ease;
+        }
+
+            .pt-poster-item:hover {
+                transform: translateY(-4px);
+                box-shadow: 0 20px 38px rgba(37, 33, 33, 0.28), 0 6px 14px rgba(37, 33, 33, 0.15);
+            }
+
+        /* Контейнер слайдов-картинок проекта */
+        .project-slides-wrap {
+            display: flex;
+            flex-direction: column;
+            width: 100%;
+        }
+
+        .modal-content img {
+            display: block;
+            width: 100%;
+            height: auto;
+        }
+
+        .modal-placeholder {
+            padding: clamp(60px, 14vh, 140px) 24px;
+            text-align: center;
+            color: rgba(245, 245, 245, 0.7);
+            font-size: clamp(16px, 1.8vw, 24px);
+            letter-spacing: 0.04em;
+        }
+
+        /* Адаптивность для планшетов и телефонов */
+        @media (max-width: 900px) {
+            .cards-stage {
+                grid-template-columns: repeat(2, minmax(0, 1fr));
+                gap: 36px 24px;
+                max-width: 560px;
+                padding: 12px 10px;
+            }
+
+            .card-slot:nth-child(n) {
+                margin-top: 0;
+            }
+
+            .card-link:hover .card-back,
+            .card-link:active .card-back {
+                transform: translate(10%, -7%) scale(1);
+            }
+        }
+
+        @media (max-width: 640px) {
+            .pt-brands-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .pt-posters-masonry {
+                column-count: 1;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .page-wrapper {
+                padding: 24px 18px;
+            }
+
+            .cards-stage {
+                gap: 28px 20px;
+            }
+
+            .modal-sheet {
+                border-width: 2px;
+            }
+        }
+
+        /* Скрываем стандартный курсор только на устройствах с мышкой */
+        @media (hover: hover) and (pointer: fine) {
+            *, *::before, *::after {
+                cursor: none !important;
+            }
+        }
+
+        /* Холст для космического курсора и шлейфа */
+        #cosmic-cursor {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="space-bg"></div>
+
+    <div class="page-wrapper">
+        <a href="index.html" class="nav-btn">ГЛАВНАЯ</a>
+
+        <main class="cards-stage">
+            <!-- Карточка 1: ИЗБА -->
+            <div class="card-slot">
+                <div class="card-float">
+                    <a href="#izba" class="card-link" data-project="izba" aria-label="Проект Изба">
+                        <img src="images/card-back.png" alt="" class="card-back">
+                        <img src="images/card-1.png" alt="ИЗБА — Культурное пространство" class="card-front">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Карточка 2: 404 -->
+            <div class="card-slot">
+                <div class="card-float">
+                    <a href="#404" class="card-link" data-project="404" aria-label="Проект 404 Цифровой журнал">
+                        <img src="images/card-back.png" alt="" class="card-back">
+                        <img src="images/card-2.png" alt="404 — Цифровой журнал" class="card-front">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Карточка 3: MONSTERZ -->
+            <div class="card-slot">
+                <div class="card-float">
+                    <a href="#monsterz" class="card-link" data-project="monsterz" aria-label="Проект Monsterz Coffee">
+                        <img src="images/card-back.png" alt="" class="card-back">
+                        <img src="images/card-3.png" alt="MONSTERZ — Coffee" class="card-front">
+                    </a>
+                </div>
+            </div>
+
+            <!-- Карточка 4: А я вижу по-другому! -->
+            <div class="card-slot">
+                <div class="card-float">
+                    <a href="#comic" class="card-link" data-project="comic" aria-label="Комикс А я вижу по-другому">
+                        <img src="images/card-back.png" alt="" class="card-back">
+                        <img src="images/card-4.png" alt="А я вижу по-другому! — Комикс" class="card-front">
+                    </a>
+                </div>
+            </div>
+        </main>
+
+        <footer class="footer-logo">
+            <a href="index.html" aria-label="На главную">
+                <img src="images/logo-eye.png" alt="Логотип">
+            </a>
+        </footer>
+    </div>
+
+    <!-- Модальное окно для раскрытия проекта -->
+    <div class="project-modal" id="projectModal" aria-hidden="true">
+        <a href="index.html" class="modal-logo-link" aria-label="На главную">
+            <img src="images/logo-eye.png" alt="Логотип" class="modal-logo">
+        </a>
+        <button type="button" class="modal-close-btn" id="modalCloseBtn">ЗАКРЫТЬ ✕</button>
+
+        <div class="modal-sheet">
+            <div class="modal-content" id="modalContent"></div>
+        </div>
+    </div>
+
+    <script>
+        const projectsData = {
+            izba: {
+                textBlocks: [
+                    {
+                        bg: '#C41E40',
+                        color: '#FCEEDB',
+                        mainTitle: 'Задание 1. Исследование и создание визуального языка',
+                        partTitle: 'Часть 1. Исследование',
+                        sections: [
+                            {
+                                title: 'О бренде',
+                                text: '«Великий Сертан» — ресторан, в основе которого лежит культурный код Северо-Востока Бразилии. Визуальный стиль бережно переосмысляет традиции сельской жизни, соединяя эстетику народного искусства с современной выразительной графикой.'
+                            },
+                            {
+                                title: 'Цветовая палитра',
+                                text: 'Оттенки вдохновлены локальной кухней и природой региона. Теплые морковный, горчичный и румяно-розовый пробуждают аппетит и дарят ощущение чего-то яркого и вкусного, а насыщенный синий отсылает к безоблачному солнечному небу.'
+                            },
+                            {
+                                title: 'Форма и баланс',
+                                text: 'Графика строится на точном контрасте мягкости и остроты. Массивные устойчивые силуэты со скругленными углами создают уютную базу, а мелкие треугольные детали — змеи, звезды и иголки кактусов — добавляют ритма и игривой динамики.'
+                            },
+                            {
+                                title: 'Композиция и текстуры',
+                                text: 'Минималистичные иллюстрации оставляют много «воздуха», а прием наложения объектов друг на друга формирует объем. Легкий эффект зернистости добавляет графике тактильности и помогает ей органично ложиться на реальные фотографии.'
+                            },
+                            {
+                                title: 'Типографика',
+                                text: 'Шрифтовая часть повторяет пластику всего визуального языка и отсылает к локальной культуре. Дружелюбные скругленные формы букв дополнены закрученными «хвостами» у заглавных знаков, что придает характеру бренда легкий оттенок магии.'
+                            }
+                        ]
+                    },
+                    {
+                        bg: '#FCEEDB',
+                        color: '#068CE3',
+                        partTitle: 'Часть 2. Разработка',
+                        sections: [
+                            {
+                                title: 'О бренде',
+                                text: '«Изба» — культурное пространство, в основе которого лежит культурный код России. Визуальный стиль бережно переосмысляет традиции русской жизни, соединяя эстетику народного искусства с современной выразительной графикой.'
+                            },
+                            {
+                                title: 'Цветовая палитра',
+                                text: 'Оттенки вдохновлены русскими народными костюмами, традиционными блюдами и природой. Бордовый оттенок отсылает к элементам одежды, синий олицетворяет небо и зиму, оранжевый — поле и пшено, а коричневый и кремовый отсылают к кулинарии.'
+                            },
+                            {
+                                title: 'Форма и баланс',
+                                text: 'Графика строится на контрасте массивных пятен и изящной детализации: плотные, устойчивые силуэты уравновешиваются легкими формами и ритмичным ажуром. Слегка неровные, «рукотворные» контуры напоминают аппликацию и добавляют элементам живости, а негативное пространство работает как инструмент детализации, аккуратно «прорезая» формы без визуального перегруза. Статичность базовых объектов при этом компенсируется диагональным наклоном, что задает всей системе легкую динамику.'
+                            },
+                            {
+                                title: 'Типографика',
+                                text: 'Типографика строится на контрасте выразительного акцидентного леттеринга и устойчивого шрифта. Логотип с живой, рукотворной пластикой и отсылками к древнерусской эстетике задает фольклорный характер и динамику. Его уравновешивает плотный прописной шрифт с массивными засечками в подписях и нумерации — он поддерживает традиционное настроение, но при этом обеспечивает четкую структуру и легкую читаемость.'
+                            }
+                        ]
+                    }
+                ],
+                slides: [
+                    'images/projects/izba/1.jpg',
+                    'images/projects/izba/2.jpg',
+                    'images/projects/izba/3.jpg',
+                    'images/projects/izba/4.jpg',
+                    'images/projects/izba/5.jpg',
+                    'images/projects/izba/6.jpg',
+                    'images/projects/izba/7.jpg',
+                    'images/projects/izba/8.jpg',
+                    'images/projects/izba/9.jpg'
+                ]
+            },
+            '404': {
+                slideGap: '4px',
+                slideBg: '#FF0095',
+                textBlocks: [
+                    {
+                        bg: '#FFFFFF',
+                        color: '#000000',
+                        mainTitle: 'Задание 2. Разработка айдентики для вымышленного бренда'
+                    }
+                ],
+                slides: [
+                    'images/projects/404/1.jpg',
+                    'images/projects/404/2.jpg',
+                    'images/projects/404/3.jpg',
+                    'images/projects/404/4.jpg',
+                    'images/projects/404/5.jpg',
+                    'images/projects/404/6.jpg',
+                    'images/projects/404/7.jpg',
+                    'images/projects/404/8.jpg',
+                    'images/projects/404/9.jpg'
+                ]
+            },
+            monsterz: {
+                textBlocks: [
+                    {
+                        bg: '#252121',
+                        color: '#FCF4EC',
+                        mainTitle: 'Задание 3. Исследование айдентики брендов',
+                        sections: [
+                            {
+                                title: 'Starbucks: система узнаваемости',
+                                text: 'Визуальные коды: Зелёный — главный узнаваемый цвет; палитра расширяется под кампании; Сирена используется как самостоятельный знак; Три шрифта в системе: SoDo Sans, Lander и Pike; Фото продукта и сезонная графика обновляют контент, не разрушая единство.'
+                            },
+                            {
+                                title: 'Поэт и Кот: айдентика как метафора',
+                                text: 'Визуальные коды: Ключевая метафора — нить, которая превращается в графику и надписи; Лиловый, яблочно-зелёный, чёрный и белый формируют контрастную палитру; Живой логотип и геометричная типографика сочетают неформальность и читаемость; Система переносится на упаковку, меню, вывески, мерч и оформление кофеен.'
+                            }
+                        ],
+                        brandCards: [
+                            {
+                                img: 'images/projects/monsterz/brand-1.jpg',
+                                palette: ['#0B6031', '#0D1005', '#FFFFFF']
+                            },
+                            {
+                                img: 'images/projects/monsterz/brand-2.jpg',
+                                palette: ['#D6ACDC', '#D9E689', '#010001', '#FEFEFE']
+                            }
+                        ]
+                    },
+                    {
+                        bg: '#FCF4EC',
+                        color: '#252121',
+                        mainTitle: 'Задание 4. Реклама, которая вызывает эмоции',
+                        posters: [
+                            'images/projects/monsterz/poster-1.jpg',
+                            'images/projects/monsterz/poster-2.jpg',
+                            'images/projects/monsterz/poster-3.jpg',
+                            'images/projects/monsterz/poster-4.jpg',
+                            'images/projects/monsterz/poster-5.jpg'
+                        ]
+                    },
+                    {
+                        bg: '#E46622',
+                        color: '#FCF4EC',
+                        mainTitle: 'Задание 5. Разработка фирменного стиля, который вызывает эмоции',
+                        sections: [
+                            {
+                                title: 'О бренде',
+                                text: 'MONSTERZ COFFEE — это кофейня с характером, уход от привычного и спокойного минимализма в сторону ярких эмоций, иронии и энергии! В основе концепции лежит образ «доброго внутреннего монстра»: немного взъерошенного и сонного до первой чашки, но дружелюбного, заряженного и уютного после нее. Это пространство не просто про кофе навынос, а про настроение, драйв и визуальное впечатление.'
+                            },
+                            {
+                                title: 'Динамика и эффект кофеина',
+                                text: 'Острая, «зубастая» типографика, зигзаги и неровные, будто вырезанные вручную контуры передают сам импульс бодрости — резкий всплеск энергии и отказ от скучной рутины.'
+                            },
+                            {
+                                title: 'Эмоциональная палитра',
+                                text: 'Сочетание насыщенного оранжевого, глубокого фиолетового, графитово-черного и молочного работает на сильном контрасте. Оранжевый отвечает за тепло, активность и позитив, а фиолетовый и темные оттенки добавляют глубины и легкой хулиганской «магии».'
+                            },
+                            {
+                                title: 'Живой талисман',
+                                text: 'Угловатый, но обаятельный пушистый монстрик с выразительными глазами очеловечивает бренд. Он проживает знакомые каждому гостю ситуации — обнимает кружку, несет кофе, заглядывает в стаканчик, — благодаря чему стиль легко запоминается и отлично переносится на мерч и упаковку.'
+                            },
+                            {
+                                title: 'Контраст графики и тактильности',
+                                text: '«Колючий» визуальный язык уравновешивается мягкими фактурами в интерьере и деталях — пушистой акцентной стеной и плюшевыми подушками. За счет этого бренд не кажется агрессивным: он остается дерзким и запоминающимся, но при этом очень теплым и комфортным.'
+                            }
+                        ]
+                    }
+                ],
+                slides: [
+                    'images/projects/monsterz/1.jpg',
+                    'images/projects/monsterz/2.jpg',
+                    'images/projects/monsterz/3.jpg',
+                    'images/projects/monsterz/4.jpg',
+                    'images/projects/monsterz/5.jpg',
+                    'images/projects/monsterz/6.jpg',
+                    'images/projects/monsterz/7.jpg',
+                    'images/projects/monsterz/8.jpg',
+                    'images/projects/monsterz/9.jpg',
+                    'images/projects/monsterz/10.jpg'
+                ]
+            },
+            comic: {
+                textBlocks: [
+                    {
+                        bg: '#FEAB61',
+                        color: '#FFFFFF',
+                        mainTitle: 'Задание 6. Что такое визуальный язык'
+                    }
+                ],
+                slides: [
+                    'images/projects/comic/1.jpg'
+                ]
+            }
+        };
+
+        const modal = document.getElementById('projectModal');
+        const modalContent = document.getElementById('modalContent');
+        const closeBtn = document.getElementById('modalCloseBtn');
+        const cardLinks = document.querySelectorAll('.card-link');
+        const modalLogoLink = document.querySelector('.modal-logo-link');
+
+        function updateLogoColor() {
+            if (!modalLogoLink || window.innerWidth > 1320) {
+                if (modalLogoLink) modalLogoLink.classList.remove('is-dark');
+                return;
+            }
+
+            const rect = modalLogoLink.getBoundingClientRect();
+            const x = rect.left + rect.width / 2;
+            const y = rect.top + rect.height / 2;
+
+            modalLogoLink.style.visibility = 'hidden';
+            const elUnder = document.elementFromPoint(x, y);
+            modalLogoLink.style.visibility = '';
+
+            const textBlock = elUnder ? elUnder.closest('.project-text-block') : null;
+            if (textBlock) {
+                const rgb = getComputedStyle(textBlock).backgroundColor.match(/\d+/g);
+                if (rgb) {
+                    const brightness = (rgb[0] * 299 + rgb[1] * 587 + rgb[2] * 114) / 1000;
+                    modalLogoLink.classList.toggle('is-dark', brightness > 200);
+                    return;
+                }
+            }
+
+            modalLogoLink.classList.remove('is-dark');
+        }
+
+        modal.addEventListener('scroll', updateLogoColor, { passive: true });
+        window.addEventListener('resize', updateLogoColor);
+
+        function fixTypography(text) {
+            if (!text) return '';
+            const regex = /(^|[\s(«"'])([а-яёА-ЯЁ]{1,2}|для|при|под|над|без|про|или|что|как|его|её|это)\s+/gu;
+            return text
+                .replace(regex, '$1$2\u00A0')
+                .replace(regex, '$1$2\u00A0')
+                .replace(/\s+—/g, '\u00A0—');
+        }
+
+        function openProject(projectId) {
+            const project = projectsData[projectId];
+            modalContent.innerHTML = '';
+
+            const hasText = project && project.textBlocks && project.textBlocks.length > 0;
+            const hasSlides = project && project.slides && project.slides.length > 0;
+
+            if (!hasText && !hasSlides) {
+                modalContent.innerHTML = '<div class="modal-placeholder">Проект скоро появится</div>';
+            } else {
+                if (hasText) {
+                    project.textBlocks.forEach((block) => {
+                        const sectionEl = document.createElement('div');
+                        sectionEl.className = 'project-text-block';
+                        sectionEl.style.backgroundColor = block.bg;
+                        sectionEl.style.color = block.color;
+
+                        let html = '';
+                        if (block.mainTitle) {
+                            html += `<h2 class="pt-main-title">${fixTypography(block.mainTitle)}</h2>`;
+                        }
+                        if (block.partTitle) {
+                            html += `<h3 class="pt-part-title">${fixTypography(block.partTitle)}</h3>`;
+                        }
+                        if (block.sections) {
+                            block.sections.forEach((item) => {
+                                html += `
+                      <div class="pt-section">
+                        <h4 class="pt-section-title">${fixTypography(item.title)}</h4>
+                        <p class="pt-section-text">${fixTypography(item.text)}</p>
+                      </div>
+                    `;
+                            });
+                        }
+                        if (block.brandCards) {
+                            html += '<div class="pt-brands-grid">';
+                            block.brandCards.forEach((card) => {
+                                const swatches = card.palette
+                                    .map((hex) => `<span class="pt-swatch" style="background-color: ${hex};"></span>`)
+                                    .join('');
+                                html += `
+                      <div class="pt-brand-card">
+                        <img src="${card.img}" alt="" loading="lazy">
+                        <div class="pt-palette">${swatches}</div>
+                      </div>
+                    `;
+                            });
+                            html += '</div>';
+                        }
+                        if (block.posters) {
+                            html += '<div class="pt-posters-masonry">';
+                            block.posters.forEach((src) => {
+                                html += `
+                      <div class="pt-poster-item">
+                        <img src="${src}" alt="" loading="lazy">
+                      </div>
+                    `;
+                            });
+                            html += '</div>';
+                        }
+
+                        sectionEl.innerHTML = html;
+                        modalContent.appendChild(sectionEl);
+                    });
+                }
+
+                if (hasSlides) {
+                    const slidesWrap = document.createElement('div');
+                    slidesWrap.className = 'project-slides-wrap';
+
+                    if (project.slideGap) {
+                        slidesWrap.style.gap = project.slideGap;
+                    }
+                    if (project.slideBg) {
+                        slidesWrap.style.backgroundColor = project.slideBg;
+                    }
+
+                    project.slides.forEach((src) => {
+                        const img = document.createElement('img');
+                        img.src = src;
+                        img.alt = '';
+                        img.loading = 'lazy';
+                        slidesWrap.appendChild(img);
+                    });
+
+                    modalContent.appendChild(slidesWrap);
+                }
+            }
+
+            modal.scrollTop = 0;
+            document.body.classList.add('modal-open');
+            modal.classList.add('is-open');
+            modal.setAttribute('aria-hidden', 'false');
+            requestAnimationFrame(updateLogoColor);
+        }
+
+        function closeProject() {
+            modal.classList.remove('is-open');
+            document.body.classList.remove('modal-open');
+            modal.setAttribute('aria-hidden', 'true');
+        }
+
+        cardLinks.forEach((card) => {
+            card.addEventListener('click', (e) => {
+                e.preventDefault();
+                openProject(card.dataset.project);
+            });
+        });
+
+        closeBtn.addEventListener('click', closeProject);
+
+        modal.addEventListener('click', (e) => {
+            if (e.target === modal) {
+                closeProject();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'Escape' && modal.classList.contains('is-open')) {
+                closeProject();
+            }
+        });
+    </script>
+
+    <canvas id="cosmic-cursor"></canvas>
+    <script>
+        (() => {
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+            const canvas = document.getElementById('cosmic-cursor');
+            const ctx = canvas.getContext('2d');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const mouse = { x: -200, y: -200, active: false, hovering: false };
+            const smooth = { x: -200, y: -200 };
+            const trail = [];
+            const maxTrail = 32;
+            let orbRadius = 8;
+            let time = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                if (!mouse.active) {
+                    smooth.x = e.clientX;
+                    smooth.y = e.clientY;
+                }
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.active = true;
+
+                const target = e.target.closest('a, button, .card-link, #eye-trigger');
+                mouse.hovering = Boolean(target);
+            });
+
+            document.addEventListener('mouseleave', () => {
+                mouse.active = false;
+            });
+
+            function drawRibbon(points, maxHalfWidth, grad, alpha) {
+                if (points.length < 3) return;
+
+                const left = [];
+                const right = [];
+
+                for (let i = 0; i < points.length; i++) {
+                    const prev = points[Math.max(0, i - 1)];
+                    const curr = points[i];
+                    const next = points[Math.min(points.length - 1, i + 1)];
+
+                    const dx = next.x - prev.x;
+                    const dy = next.y - prev.y;
+                    const len = Math.hypot(dx, dy) || 1;
+
+                    const nx = -dy / len;
+                    const ny = dx / len;
+
+                    const ratio = i / (points.length - 1);
+                    const halfW = Math.sin(ratio * Math.PI * 0.5) * maxHalfWidth * curr.life;
+
+                    left.push({ x: curr.x + nx * halfW, y: curr.y + ny * halfW });
+                    right.push({ x: curr.x - nx * halfW, y: curr.y - ny * halfW });
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(left[0].x, left[0].y);
+
+                for (let i = 1; i < left.length - 1; i++) {
+                    const xc = (left[i].x + left[i + 1].x) / 2;
+                    const yc = (left[i].y + left[i + 1].y) / 2;
+                    ctx.quadraticCurveTo(left[i].x, left[i].y, xc, yc);
+                }
+                ctx.lineTo(left[left.length - 1].x, left[left.length - 1].y);
+
+                for (let i = right.length - 1; i > 0; i--) {
+                    const xc = (right[i].x + right[i - 1].x) / 2;
+                    const yc = (right[i].y + right[i - 1].y) / 2;
+                    ctx.quadraticCurveTo(right[i].x, right[i].y, xc, yc);
+                }
+                ctx.lineTo(right[0].x, right[0].y);
+                ctx.closePath();
+
+                ctx.fillStyle = grad;
+                ctx.globalAlpha = alpha;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.02;
+
+                if (mouse.active) {
+                    smooth.x += (mouse.x - smooth.x) * 0.35;
+                    smooth.y += (mouse.y - smooth.y) * 0.35;
+
+                    const targetRadius = mouse.hovering ? 13 : 8;
+                    orbRadius += (targetRadius - orbRadius) * 0.18;
+
+                    trail.push({ x: smooth.x, y: smooth.y, life: 1 });
+                    if (trail.length > maxTrail) trail.shift();
+                }
+
+                for (let i = trail.length - 1; i >= 0; i--) {
+                    trail[i].life -= 0.045;
+                    if (trail[i].life <= 0) trail.splice(i, 1);
+                }
+
+                const coreRadius = orbRadius * 0.55;
+
+                if (trail.length > 2) {
+                    const first = trail[0];
+                    const last = trail[trail.length - 1];
+                    const dist = Math.hypot(last.x - first.x, last.y - first.y);
+
+                    if (dist > 3) {
+                        const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+
+                        const shift = Math.sin(time) * 0.1;
+                        grad.addColorStop(0, 'rgba(181, 179, 218, 0)');
+                        grad.addColorStop(Math.max(0.05, 0.22 + shift), '#B5B3DA');
+                        grad.addColorStop(Math.min(0.8, 0.5 + shift), '#C26A47');
+                        grad.addColorStop(0.78, '#D2B27E');
+                        grad.addColorStop(1, '#F6FDFF');
+
+                        drawRibbon(trail, coreRadius * 2.2, grad, 0.08);
+                        drawRibbon(trail, coreRadius * 1.5, grad, 0.16);
+                        drawRibbon(trail, coreRadius * 1.05, grad, 0.35);
+                        drawRibbon(trail, coreRadius * 0.85, grad, 0.75);
+                    }
+                }
+
+                if (mouse.active) {
+                    const aura = ctx.createRadialGradient(
+                        smooth.x, smooth.y, orbRadius * 0.15,
+                        smooth.x, smooth.y, orbRadius * 3.2
+                    );
+                    aura.addColorStop(0, 'rgba(246, 253, 255, 0.9)');
+                    aura.addColorStop(0.35, 'rgba(210, 178, 126, 0.35)');
+                    aura.addColorStop(0.7, 'rgba(181, 179, 218, 0.12)');
+                    aura.addColorStop(1, 'rgba(181, 179, 218, 0)');
+
+                    ctx.beginPath();
+                    ctx.arc(smooth.x, smooth.y, orbRadius * 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = aura;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(smooth.x, smooth.y, coreRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#F6FDFF';
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+    </script>
+
+</body>
+</html>

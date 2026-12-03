@@ -1,0 +1,415 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>ОКО — Визуальный язык и цифровая айдентика</title>
+    <link rel="icon" type="image/png" href="images/logo-eye.png">
+    <style>
+        @font-face {
+            font-family: 'Irch';
+            src: url('Irch-Regular.ttf') format('truetype');
+            font-weight: 400;
+            font-style: normal;
+            font-display: swap;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none;
+            -webkit-user-select: none;
+        }
+
+        html, body {
+            width: 100%;
+            height: 100%;
+            overflow: hidden;
+            background-color: #e5e5e5;
+            font-family: 'Irch', sans-serif;
+        }
+
+        /* Контейнер с видео */
+        .video-container {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100dvh;
+            pointer-events: none;
+            transition: transform 1.2s cubic-bezier(0.22, 1, 0.36, 1);
+            will-change: transform;
+        }
+
+        body.is-hovered .video-container {
+            transform: scale(1.03);
+        }
+
+        .bg-video {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+            pointer-events: none;
+        }
+
+        #video-hover {
+            opacity: 0.001;
+            transition: opacity 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+            will-change: opacity;
+        }
+
+        body.is-hovered #video-hover {
+            opacity: 1;
+        }
+
+        /* Невидимая кликабельная зона по центру */
+        #eye-trigger {
+            position: fixed;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            width: 45vw;
+            max-width: 650px;
+            height: 38vh;
+            max-height: 380px;
+            border-radius: 50%;
+            z-index: 10;
+            cursor: pointer;
+            display: block;
+        }
+
+        /* Слой с интерфейсом */
+        .ui-overlay {
+            position: fixed;
+            inset: 0;
+            width: 100%;
+            height: 100dvh;
+            z-index: 20;
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(24px, 5vh, 56px) 20px;
+            pointer-events: none;
+        }
+
+        /* Кнопка «ГАЛЕРЕЯ» */
+        .gallery-btn {
+            pointer-events: auto;
+            text-decoration: none;
+            color: #111111;
+            font-size: clamp(14px, 1.4vw, 20px);
+            letter-spacing: 0.08em;
+            text-transform: uppercase;
+            padding: clamp(10px, 1.2vh, 14px) clamp(24px, 2.5vw, 36px);
+            border: 1px solid #111111;
+            border-radius: 999px;
+            background: transparent;
+            cursor: pointer;
+            transition: color 0.8s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.8s cubic-bezier(0.4, 0, 0.2, 1), background-color 0.3s ease, transform 0.3s ease;
+        }
+
+            .gallery-btn:hover {
+                background-color: #111111;
+                color: #f5f5f5;
+                transform: translateY(-2px);
+            }
+
+        /* Нижний текст */
+        .bottom-caption {
+            color: #111111;
+            font-size: clamp(14px, 1.4vw, 20px);
+            letter-spacing: 0.02em;
+            text-align: center;
+            max-width: 90%;
+            line-height: 1.3;
+            transition: color 0.8s cubic-bezier(0.4, 0, 0.2, 1);
+        }
+
+        /* Смена цвета текста и кнопки при тёмном фоне */
+        body.is-hovered .gallery-btn {
+            color: #f5f5f5;
+            border-color: #f5f5f5;
+        }
+
+            body.is-hovered .gallery-btn:hover {
+                background-color: #f5f5f5;
+                color: #111111;
+            }
+
+        body.is-hovered .bottom-caption {
+            color: #f5f5f5;
+        }
+
+        /* Адаптация зоны глаза для мобильных экранов */
+        @media (max-width: 768px) {
+            #eye-trigger {
+                width: 70vw;
+                height: 30vh;
+            }
+        }
+
+        /* Скрываем стандартный курсор только на устройствах с мышкой */
+        @media (hover: hover) and (pointer: fine) {
+            *, *::before, *::after {
+                cursor: none !important;
+            }
+        }
+
+        /* Холст для космического курсора и шлейфа */
+        #cosmic-cursor {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            pointer-events: none;
+            z-index: 9999;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- Видео-фон -->
+    <div class="video-container" id="videoContainer">
+        <video id="video-normal" class="bg-video" autoplay muted loop playsinline preload="auto" poster="images/poster.jpg" disablepictureinpicture>
+            <source src="normal.mp4" type="video/mp4">
+        </video>
+
+        <video id="video-hover" class="bg-video" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+            <source src="hover.mp4" type="video/mp4">
+        </video>
+    </div>
+
+    <!-- Невидимая ссылка в центре экрана -->
+    <a href="gallery.html" id="eye-trigger" aria-label="Перейти в галерею"></a>
+
+    <!-- Интерфейс: кнопка сверху, подпись снизу -->
+    <div class="ui-overlay">
+        <a href="gallery.html" class="gallery-btn" id="galleryBtn">ГАЛЕРЕЯ</a>
+        <p class="bottom-caption">Визуальный язык и цифровая айдентика</p>
+    </div>
+
+    <script>
+        const eyeTrigger = document.getElementById('eye-trigger');
+        const galleryBtn = document.getElementById('galleryBtn');
+        const videoNormal = document.getElementById('video-normal');
+        const videoHover = document.getElementById('video-hover');
+        const videos = [videoNormal, videoHover];
+        const interactiveElements = [eyeTrigger, galleryBtn];
+
+        document.addEventListener('contextmenu', (e) => e.preventDefault());
+
+        videos.forEach((video) => {
+            video.addEventListener('pause', () => {
+                video.play().catch(() => { });
+            });
+        });
+
+        function syncVideos() {
+            if (Math.abs(videoNormal.currentTime - videoHover.currentTime) > 0.1) {
+                videoHover.currentTime = videoNormal.currentTime;
+            }
+        }
+
+        // Проверяем, сенсорное ли устройство (телефон / планшет без мыши)
+        const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
+
+        if (isTouchDevice) {
+            // На телефонах: плавно меняем фон каждые 7 секунд (7000 мс)
+            setInterval(() => {
+                syncVideos();
+                document.body.classList.toggle('is-hovered');
+            }, 7000);
+        } else {
+            // На ПК: смена при наведении на глаз или кнопку
+            interactiveElements.forEach((el) => {
+                el.addEventListener('mouseenter', () => {
+                    syncVideos();
+                    document.body.classList.add('is-hovered');
+                });
+
+                el.addEventListener('mouseleave', () => {
+                    document.body.classList.remove('is-hovered');
+                });
+            });
+        }
+
+        setInterval(syncVideos, 2000);
+    </script>
+
+    <canvas id="cosmic-cursor"></canvas>
+    <script>
+        (() => {
+            // Отключаем на телефонах и планшетах без мыши
+            if (!window.matchMedia('(hover: hover) and (pointer: fine)').matches) return;
+
+            const canvas = document.getElementById('cosmic-cursor');
+            const ctx = canvas.getContext('2d');
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+
+            function resize() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                canvas.width = width * dpr;
+                canvas.height = height * dpr;
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+            resize();
+            window.addEventListener('resize', resize);
+
+            const mouse = { x: -200, y: -200, active: false, hovering: false };
+            const smooth = { x: -200, y: -200 };
+            const trail = [];
+            const maxTrail = 32;
+            let orbRadius = 8;
+            let time = 0;
+
+            window.addEventListener('mousemove', (e) => {
+                if (!mouse.active) {
+                    smooth.x = e.clientX;
+                    smooth.y = e.clientY;
+                }
+                mouse.x = e.clientX;
+                mouse.y = e.clientY;
+                mouse.active = true;
+
+                const target = e.target.closest('a, button, .card-link, #eye-trigger');
+                mouse.hovering = Boolean(target);
+            });
+
+            document.addEventListener('mouseleave', () => {
+                mouse.active = false;
+            });
+
+            function drawRibbon(points, maxHalfWidth, grad, alpha) {
+                if (points.length < 3) return;
+
+                const left = [];
+                const right = [];
+
+                for (let i = 0; i < points.length; i++) {
+                    const prev = points[Math.max(0, i - 1)];
+                    const curr = points[i];
+                    const next = points[Math.min(points.length - 1, i + 1)];
+
+                    const dx = next.x - prev.x;
+                    const dy = next.y - prev.y;
+                    const len = Math.hypot(dx, dy) || 1;
+
+                    const nx = -dy / len;
+                    const ny = dx / len;
+
+                    const ratio = i / (points.length - 1);
+                    const halfW = Math.sin(ratio * Math.PI * 0.5) * maxHalfWidth * curr.life;
+
+                    left.push({ x: curr.x + nx * halfW, y: curr.y + ny * halfW });
+                    right.push({ x: curr.x - nx * halfW, y: curr.y - ny * halfW });
+                }
+
+                ctx.save();
+                ctx.beginPath();
+                ctx.moveTo(left[0].x, left[0].y);
+
+                for (let i = 1; i < left.length - 1; i++) {
+                    const xc = (left[i].x + left[i + 1].x) / 2;
+                    const yc = (left[i].y + left[i + 1].y) / 2;
+                    ctx.quadraticCurveTo(left[i].x, left[i].y, xc, yc);
+                }
+                ctx.lineTo(left[left.length - 1].x, left[left.length - 1].y);
+
+                for (let i = right.length - 1; i > 0; i--) {
+                    const xc = (right[i].x + right[i - 1].x) / 2;
+                    const yc = (right[i].y + right[i - 1].y) / 2;
+                    ctx.quadraticCurveTo(right[i].x, right[i].y, xc, yc);
+                }
+                ctx.lineTo(right[0].x, right[0].y);
+                ctx.closePath();
+
+                ctx.fillStyle = grad;
+                ctx.globalAlpha = alpha;
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function animate() {
+                ctx.clearRect(0, 0, width, height);
+                time += 0.02;
+
+                if (mouse.active) {
+                    smooth.x += (mouse.x - smooth.x) * 0.35;
+                    smooth.y += (mouse.y - smooth.y) * 0.35;
+
+                    const targetRadius = mouse.hovering ? 26 : 20;
+                    orbRadius += (targetRadius - orbRadius) * 0.18;
+
+                    trail.push({ x: smooth.x, y: smooth.y, life: 1 });
+                    if (trail.length > maxTrail) trail.shift();
+                }
+
+                for (let i = trail.length - 1; i >= 0; i--) {
+                    trail[i].life -= 0.045;
+                    if (trail[i].life <= 0) trail.splice(i, 1);
+                }
+
+                const coreRadius = orbRadius * 0.55;
+
+                if (trail.length > 2) {
+                    const first = trail[0];
+                    const last = trail[trail.length - 1];
+                    const dist = Math.hypot(last.x - first.x, last.y - first.y);
+
+                    if (dist > 3) {
+                        const grad = ctx.createLinearGradient(first.x, first.y, last.x, last.y);
+
+                        const shift = Math.sin(time) * 0.1;
+                        grad.addColorStop(0, 'rgba(181, 179, 218, 0)');
+                        grad.addColorStop(Math.max(0.05, 0.22 + shift), '#B5B3DA');
+                        grad.addColorStop(Math.min(0.8, 0.5 + shift), '#C26A47');
+                        grad.addColorStop(0.78, '#D2B27E');
+                        grad.addColorStop(1, '#F6FDFF');
+
+                        // Имитация мягкого свечения слоями без нагрузки на видеокарту
+                        drawRibbon(trail, coreRadius * 2.2, grad, 0.08);
+                        drawRibbon(trail, coreRadius * 1.5, grad, 0.16);
+                        drawRibbon(trail, coreRadius * 1.05, grad, 0.35);
+                        drawRibbon(trail, coreRadius * 0.85, grad, 0.75);
+                    }
+                }
+
+                if (mouse.active) {
+                    const aura = ctx.createRadialGradient(
+                        smooth.x, smooth.y, orbRadius * 0.15,
+                        smooth.x, smooth.y, orbRadius * 3.2
+                    );
+                    aura.addColorStop(0, 'rgba(246, 253, 255, 0.9)');
+                    aura.addColorStop(0.35, 'rgba(210, 178, 126, 0.35)');
+                    aura.addColorStop(0.7, 'rgba(181, 179, 218, 0.12)');
+                    aura.addColorStop(1, 'rgba(181, 179, 218, 0)');
+
+                    ctx.beginPath();
+                    ctx.arc(smooth.x, smooth.y, orbRadius * 3.2, 0, Math.PI * 2);
+                    ctx.fillStyle = aura;
+                    ctx.fill();
+
+                    ctx.beginPath();
+                    ctx.arc(smooth.x, smooth.y, coreRadius, 0, Math.PI * 2);
+                    ctx.fillStyle = '#F6FDFF';
+                    ctx.fill();
+                }
+
+                requestAnimationFrame(animate);
+            }
+
+            animate();
+        })();
+    </script>
+
+</body>
+</html>
