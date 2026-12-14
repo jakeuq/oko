@@ -14,7 +14,7 @@
             font-display: swap;
         }
 
-        * {
+        *, *::before, *::after {
             margin: 0;
             padding: 0;
             box-sizing: border-box;
@@ -175,10 +175,12 @@
     <!-- Видео-фон -->
     <div class="video-container" id="videoContainer">
         <video id="video-normal" class="bg-video" autoplay muted loop playsinline preload="auto" poster="images/poster.jpg" disablepictureinpicture>
+            <source src="normal.webm" type="video/webm">
             <source src="normal.mp4" type="video/mp4">
         </video>
 
-        <video id="video-hover" class="bg-video" autoplay muted loop playsinline preload="auto" disablepictureinpicture>
+        <video id="video-hover" class="bg-video" muted loop playsinline preload="none" disablepictureinpicture>
+            <source src="hover.webm" type="video/webm">
             <source src="hover.mp4" type="video/mp4">
         </video>
     </div>
@@ -197,47 +199,76 @@
         const galleryBtn = document.getElementById('galleryBtn');
         const videoNormal = document.getElementById('video-normal');
         const videoHover = document.getElementById('video-hover');
-        const videos = [videoNormal, videoHover];
         const interactiveElements = [eyeTrigger, galleryBtn];
+        let hoverUnlocked = false;
 
         document.addEventListener('contextmenu', (e) => e.preventDefault());
 
-        videos.forEach((video) => {
-            video.addEventListener('pause', () => {
-                video.play().catch(() => { });
-            });
-        });
-
-        function syncVideos() {
-            if (Math.abs(videoNormal.currentTime - videoHover.currentTime) > 0.1) {
-                videoHover.currentTime = videoNormal.currentTime;
+        // Загружаем второе видео только после старта основного, чтобы не делить канал загрузки
+        videoNormal.addEventListener('playing', () => {
+            if (videoHover.readyState === 0) {
+                videoHover.load();
             }
+        }, { once: true });
+
+        function syncTime(fromVideo, toVideo) {
+            if (toVideo.readyState >= 2 && toVideo.duration) {
+                const targetTime = fromVideo.currentTime % toVideo.duration;
+                if (Math.abs(toVideo.currentTime - targetTime) > 0.12) {
+                    toVideo.currentTime = targetTime;
+                }
+            }
+        }
+
+        function enableHoverMode() {
+            hoverUnlocked = true;
+            if (videoHover.readyState === 0) {
+                videoHover.load();
+            }
+            syncTime(videoNormal, videoHover);
+            videoHover.play().catch(() => { });
+            document.body.classList.add('is-hovered');
+            videoNormal.pause();
+        }
+
+        function disableHoverMode() {
+            syncTime(videoHover, videoNormal);
+            videoNormal.play().catch(() => { });
+            document.body.classList.remove('is-hovered');
+            setTimeout(() => {
+                if (!document.body.classList.contains('is-hovered')) {
+                    videoHover.pause();
+                }
+            }, 850);
         }
 
         // Проверяем, сенсорное ли устройство (телефон / планшет без мыши)
         const isTouchDevice = window.matchMedia('(hover: none) and (pointer: coarse)').matches;
 
         if (isTouchDevice) {
-            // На телефонах: плавно меняем фон каждые 7 секунд (7000 мс)
+            // На телефонах: чередуем состояния каждые 7 секунд, не гоняя два видео впустую
             setInterval(() => {
-                syncVideos();
-                document.body.classList.toggle('is-hovered');
+                if (document.body.classList.contains('is-hovered')) {
+                    disableHoverMode();
+                } else {
+                    enableHoverMode();
+                }
             }, 7000);
         } else {
             // На ПК: смена при наведении на глаз или кнопку
             interactiveElements.forEach((el) => {
-                el.addEventListener('mouseenter', () => {
-                    syncVideos();
-                    document.body.classList.add('is-hovered');
-                });
-
-                el.addEventListener('mouseleave', () => {
-                    document.body.classList.remove('is-hovered');
-                });
+                el.addEventListener('mouseenter', enableHoverMode);
+                el.addEventListener('mouseleave', disableHoverMode);
             });
         }
 
-        setInterval(syncVideos, 2000);
+        setInterval(() => {
+            if (document.body.classList.contains('is-hovered')) {
+                syncTime(videoHover, videoNormal);
+            } else if (hoverUnlocked) {
+                syncTime(videoNormal, videoHover);
+            }
+        }, 2500);
     </script>
 
     <canvas id="cosmic-cursor"></canvas>
@@ -268,7 +299,7 @@
             const smooth = { x: -200, y: -200 };
             const trail = [];
             const maxTrail = 32;
-            let orbRadius = 8;
+            let orbRadius = 20;
             let time = 0;
 
             window.addEventListener('mousemove', (e) => {

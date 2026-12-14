@@ -195,6 +195,7 @@
             cursor: pointer;
             text-decoration: none;
             transform-style: preserve-3d;
+            -webkit-touch-callout: none;
         }
 
         .card-back {
@@ -221,14 +222,16 @@
         }
 
         .card-link:hover .card-back,
-        .card-link:focus-visible .card-back {
+        .card-link:focus-visible .card-back,
+        .card-link.is-peek .card-back {
             opacity: 1;
             transform: translate(15%, -10%) scale(1);
             filter: drop-shadow(0 14px 26px rgba(255, 220, 150, 0.25));
         }
 
         .card-link:hover .card-front,
-        .card-link:focus-visible .card-front {
+        .card-link:focus-visible .card-front,
+        .card-link.is-peek .card-front {
             transform: translate(-3%, 3%) scale(1.02);
             filter: drop-shadow(0 24px 36px rgba(0, 0, 0, 0.72));
         }
@@ -424,7 +427,13 @@
             .pt-brand-card img {
                 border-radius: 14px;
                 box-shadow: 0 14px 32px rgba(0, 0, 0, 0.35);
+                cursor: zoom-in;
+                transition: transform 0.25s ease;
             }
+
+                .pt-brand-card img:hover {
+                    transform: scale(1.015);
+                }
 
         .pt-palette {
             display: flex;
@@ -453,6 +462,7 @@
             overflow: hidden;
             box-shadow: 0 14px 30px rgba(37, 33, 33, 0.22), 0 4px 10px rgba(37, 33, 33, 0.12);
             transition: transform 0.35s ease, box-shadow 0.35s ease;
+            cursor: zoom-in;
         }
 
             .pt-poster-item:hover {
@@ -467,6 +477,15 @@
             width: 100%;
         }
 
+            .project-slides-wrap img {
+                cursor: zoom-in;
+                transition: filter 0.25s ease;
+            }
+
+                .project-slides-wrap img:hover {
+                    filter: brightness(1.03);
+                }
+
         .modal-content img {
             display: block;
             width: 100%;
@@ -479,6 +498,144 @@
             color: rgba(245, 245, 245, 0.7);
             font-size: clamp(16px, 1.8vw, 24px);
             letter-spacing: 0.04em;
+        }
+
+        /* ==========================================
+        ПРОСМОТРЩИК ИЗОБРАЖЕНИЙ С ПРИБЛИЖЕНИЕМ
+        ========================================== */
+        .image-lightbox {
+            position: fixed;
+            inset: 0;
+            z-index: 200;
+            background: rgba(8, 10, 14, 0.92);
+            backdrop-filter: blur(10px);
+            -webkit-backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: space-between;
+            align-items: center;
+            padding: clamp(14px, 2.5vh, 28px) clamp(14px, 3vw, 36px);
+            opacity: 0;
+            visibility: hidden;
+            transition: opacity 0.25s ease, visibility 0.25s ease;
+        }
+
+            .image-lightbox.is-open {
+                opacity: 1;
+                visibility: visible;
+            }
+
+        .lightbox-topbar {
+            width: 100%;
+            max-width: 1320px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 12px;
+            z-index: 210;
+        }
+
+        .lightbox-counter {
+            font-size: clamp(12px, 1.1vw, 15px);
+            letter-spacing: 0.08em;
+            color: rgba(245, 245, 245, 0.85);
+            padding: 8px 16px;
+            border-radius: 999px;
+            background: rgba(255, 255, 255, 0.08);
+            border: 1px solid rgba(255, 255, 255, 0.16);
+        }
+
+        .lightbox-controls {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+        }
+
+        .lightbox-btn {
+            font-family: 'Irch', sans-serif;
+            color: #f5f5f5;
+            font-size: clamp(12px, 1.05vw, 14px);
+            letter-spacing: 0.06em;
+            text-transform: uppercase;
+            padding: 8px 14px;
+            border-radius: 999px;
+            border: 1px solid rgba(245, 245, 245, 0.35);
+            background: rgba(20, 23, 29, 0.8);
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease, border-color 0.2s ease;
+        }
+
+            .lightbox-btn:hover {
+                background-color: #f5f5f5;
+                color: #111111;
+                border-color: #f5f5f5;
+            }
+
+        .lightbox-stage {
+            position: relative;
+            flex: 1;
+            width: 100%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            overflow: hidden;
+            margin: 12px 0;
+        }
+
+        .lightbox-img {
+            max-width: 92vw;
+            max-height: 82dvh;
+            width: auto;
+            height: auto;
+            object-fit: contain;
+            border-radius: 10px;
+            box-shadow: 0 24px 70px rgba(0, 0, 0, 0.75);
+            transform-origin: center center;
+            transition: transform 0.16s ease-out;
+            cursor: zoom-in;
+            touch-action: none;
+        }
+
+            .lightbox-img.is-zoomed {
+                cursor: grab;
+                transition: none;
+            }
+
+                .lightbox-img.is-zoomed:active {
+                    cursor: grabbing;
+                }
+
+        .lightbox-nav {
+            position: fixed;
+            top: 50%;
+            transform: translateY(-50%);
+            z-index: 210;
+            width: 44px;
+            height: 44px;
+            border-radius: 50%;
+            border: 1px solid rgba(245, 245, 245, 0.35);
+            background: rgba(20, 23, 29, 0.78);
+            color: #f5f5f5;
+            font-size: 20px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: background-color 0.2s ease, color 0.2s ease;
+        }
+
+            .lightbox-nav:hover {
+                background: #f5f5f5;
+                color: #111111;
+            }
+
+        .lightbox-prev {
+            left: clamp(10px, 2.5vw, 32px);
+        }
+
+        .lightbox-next {
+            right: clamp(10px, 2.5vw, 32px);
         }
 
         /* Адаптивность для планшетов и телефонов */
@@ -495,7 +652,8 @@
             }
 
             .card-link:hover .card-back,
-            .card-link:active .card-back {
+            .card-link:active .card-back,
+            .card-link.is-peek .card-back {
                 transform: translate(10%, -7%) scale(1);
             }
         }
@@ -507,6 +665,12 @@
 
             .pt-posters-masonry {
                 column-count: 1;
+            }
+
+            .lightbox-nav {
+                top: auto;
+                bottom: 24px;
+                transform: none;
             }
         }
 
@@ -608,6 +772,27 @@
         <div class="modal-sheet">
             <div class="modal-content" id="modalContent"></div>
         </div>
+    </div>
+
+    <!-- Просмотрщик картинок проекта с приближением -->
+    <div class="image-lightbox" id="imageLightbox" aria-hidden="true">
+        <div class="lightbox-topbar">
+            <span class="lightbox-counter" id="lightboxCounter">1 / 1</span>
+            <div class="lightbox-controls">
+                <button type="button" class="lightbox-btn" id="zoomOutBtn" aria-label="Уменьшить">−</button>
+                <button type="button" class="lightbox-btn" id="zoomResetBtn" aria-label="Сбросить масштаб">100%</button>
+                <button type="button" class="lightbox-btn" id="zoomInBtn" aria-label="Приблизить">+</button>
+                <button type="button" class="lightbox-btn" id="lightboxCloseBtn">ЗАКРЫТЬ ✕</button>
+            </div>
+        </div>
+
+        <button type="button" class="lightbox-nav lightbox-prev" id="lightboxPrevBtn" aria-label="Предыдущее изображение">‹</button>
+
+        <div class="lightbox-stage" id="lightboxStage">
+            <img src="" alt="" class="lightbox-img" id="lightboxImg">
+        </div>
+
+        <button type="button" class="lightbox-nav lightbox-next" id="lightboxNextBtn" aria-label="Следующее изображение">›</button>
     </div>
 
     <script>
@@ -800,6 +985,145 @@
         const cardLinks = document.querySelectorAll('.card-link');
         const modalLogoLink = document.querySelector('.modal-logo-link');
 
+        /* Элементы просмотрщика картинок */
+        const lightbox = document.getElementById('imageLightbox');
+        const lightboxImg = document.getElementById('lightboxImg');
+        const lightboxStage = document.getElementById('lightboxStage');
+        const lightboxCounter = document.getElementById('lightboxCounter');
+        const lightboxCloseBtn = document.getElementById('lightboxCloseBtn');
+        const lightboxPrevBtn = document.getElementById('lightboxPrevBtn');
+        const lightboxNextBtn = document.getElementById('lightboxNextBtn');
+        const zoomInBtn = document.getElementById('zoomInBtn');
+        const zoomOutBtn = document.getElementById('zoomOutBtn');
+        const zoomResetBtn = document.getElementById('zoomResetBtn');
+
+        let galleryImages = [];
+        let currentImgIndex = 0;
+        let zoomScale = 1;
+        let panX = 0;
+        let panY = 0;
+        let isDragging = false;
+        let dragStartX = 0;
+        let dragStartY = 0;
+        let movedDuringPointer = false;
+
+        function applyTransform() {
+            lightboxImg.style.transform = `translate(${panX}px, ${panY}px) scale(${zoomScale})`;
+            lightboxImg.classList.toggle('is-zoomed', zoomScale > 1);
+            zoomResetBtn.textContent = `${Math.round(zoomScale * 100)}%`;
+        }
+
+        function resetZoom() {
+            zoomScale = 1;
+            panX = 0;
+            panY = 0;
+            applyTransform();
+        }
+
+        function setZoom(nextScale, centerX, centerY) {
+            const clamped = Math.max(1, Math.min(4, Number(nextScale.toFixed(2))));
+            if (clamped === 1) {
+                resetZoom();
+                return;
+            }
+
+            if (typeof centerX === 'number' && typeof centerY === 'number') {
+                const rect = lightboxImg.getBoundingClientRect();
+                const imgCenterX = rect.left + rect.width / 2;
+                const imgCenterY = rect.top + rect.height / 2;
+                const factor = clamped / zoomScale;
+                panX = (panX + (centerX - imgCenterX) * (1 - factor));
+                panY = (panY + (centerY - imgCenterY) * (1 - factor));
+            }
+
+            zoomScale = clamped;
+            applyTransform();
+        }
+
+        function renderLightboxImage(index) {
+            if (!galleryImages.length) return;
+            currentImgIndex = (index + galleryImages.length) % galleryImages.length;
+            resetZoom();
+            lightboxImg.src = galleryImages[currentImgIndex];
+            lightboxCounter.textContent = `${currentImgIndex + 1} / ${galleryImages.length}`;
+
+            const showNav = galleryImages.length > 1;
+            lightboxPrevBtn.style.display = showNav ? 'inline-flex' : 'none';
+            lightboxNextBtn.style.display = showNav ? 'inline-flex' : 'none';
+        }
+
+        function openLightbox(src) {
+            const imgs = Array.from(modalContent.querySelectorAll('img'));
+            galleryImages = imgs.map((img) => img.currentSrc || img.getAttribute('src')).filter(Boolean);
+            const foundIndex = galleryImages.indexOf(src);
+            currentImgIndex = foundIndex >= 0 ? foundIndex : 0;
+
+            renderLightboxImage(currentImgIndex);
+            lightbox.classList.add('is-open');
+            lightbox.setAttribute('aria-hidden', 'false');
+        }
+
+        function closeLightbox() {
+            lightbox.classList.remove('is-open');
+            lightbox.setAttribute('aria-hidden', 'true');
+            resetZoom();
+        }
+
+        zoomInBtn.addEventListener('click', () => setZoom(zoomScale + 0.5));
+        zoomOutBtn.addEventListener('click', () => setZoom(zoomScale - 0.5));
+        zoomResetBtn.addEventListener('click', resetZoom);
+        lightboxCloseBtn.addEventListener('click', closeLightbox);
+
+        lightboxPrevBtn.addEventListener('click', () => renderLightboxImage(currentImgIndex - 1));
+        lightboxNextBtn.addEventListener('click', () => renderLightboxImage(currentImgIndex + 1));
+
+        lightboxStage.addEventListener('wheel', (e) => {
+            if (!lightbox.classList.contains('is-open')) return;
+            e.preventDefault();
+            const delta = e.deltaY < 0 ? 0.3 : -0.3;
+            setZoom(zoomScale + delta, e.clientX, e.clientY);
+        }, { passive: false });
+
+        lightboxImg.addEventListener('pointerdown', (e) => {
+            movedDuringPointer = false;
+            if (zoomScale > 1) {
+                isDragging = true;
+                dragStartX = e.clientX - panX;
+                dragStartY = e.clientY - panY;
+                lightboxImg.setPointerCapture(e.pointerId);
+            }
+        });
+
+        lightboxImg.addEventListener('pointermove', (e) => {
+            if (!isDragging) return;
+            movedDuringPointer = true;
+            panX = e.clientX - dragStartX;
+            panY = e.clientY - dragStartY;
+            applyTransform();
+        });
+
+        lightboxImg.addEventListener('pointerup', (e) => {
+            if (isDragging) {
+                isDragging = false;
+                if (lightboxImg.hasPointerCapture(e.pointerId)) {
+                    lightboxImg.releasePointerCapture(e.pointerId);
+                }
+            }
+            if (!movedDuringPointer) {
+                if (zoomScale === 1) {
+                    setZoom(2, e.clientX, e.clientY);
+                } else {
+                    resetZoom();
+                }
+            }
+        });
+
+        lightboxStage.addEventListener('click', (e) => {
+            if (e.target === lightboxStage) {
+                closeLightbox();
+            }
+        });
+
         function updateLogoColor() {
             if (!modalLogoLink || window.innerWidth > 1320) {
                 if (modalLogoLink) modalLogoLink.classList.remove('is-dark');
@@ -834,9 +1158,9 @@
             if (!text) return '';
             const regex = /(^|[\s(«"'])([а-яёА-ЯЁ]{1,2}|для|при|под|над|без|про|или|что|как|его|её|это)\s+/gu;
             return text
-                .replace(regex, '$1$2\u00A0')
-                .replace(regex, '$1$2\u00A0')
-                .replace(/\s+—/g, '\u00A0—');
+                .replace(regex, '$1$2 ')
+                .replace(regex, '$1$2 ')
+                .replace(/\s+—/g, ' —');
         }
 
         function openProject(projectId) {
@@ -866,11 +1190,11 @@
                         if (block.sections) {
                             block.sections.forEach((item) => {
                                 html += `
-                      <div class="pt-section">
-                        <h4 class="pt-section-title">${fixTypography(item.title)}</h4>
-                        <p class="pt-section-text">${fixTypography(item.text)}</p>
-                      </div>
-                    `;
+                          <div class="pt-section">
+                            <h4 class="pt-section-title">${fixTypography(item.title)}</h4>
+                            <p class="pt-section-text">${fixTypography(item.text)}</p>
+                          </div>
+                        `;
                             });
                         }
                         if (block.brandCards) {
@@ -880,11 +1204,11 @@
                                     .map((hex) => `<span class="pt-swatch" style="background-color: ${hex};"></span>`)
                                     .join('');
                                 html += `
-                      <div class="pt-brand-card">
-                        <img src="${card.img}" alt="" loading="lazy">
-                        <div class="pt-palette">${swatches}</div>
-                      </div>
-                    `;
+                          <div class="pt-brand-card">
+                            <img src="${card.img}" alt="" loading="lazy">
+                            <div class="pt-palette">${swatches}</div>
+                          </div>
+                        `;
                             });
                             html += '</div>';
                         }
@@ -892,10 +1216,10 @@
                             html += '<div class="pt-posters-masonry">';
                             block.posters.forEach((src) => {
                                 html += `
-                      <div class="pt-poster-item">
-                        <img src="${src}" alt="" loading="lazy">
-                      </div>
-                    `;
+                          <div class="pt-poster-item">
+                            <img src="${src}" alt="" loading="lazy">
+                          </div>
+                        `;
                             });
                             html += '</div>';
                         }
@@ -936,14 +1260,69 @@
         }
 
         function closeProject() {
+            closeLightbox();
             modal.classList.remove('is-open');
             document.body.classList.remove('modal-open');
             modal.setAttribute('aria-hidden', 'true');
         }
 
+        modalContent.addEventListener('click', (e) => {
+            const img = e.target.closest('img');
+            if (img && modalContent.contains(img)) {
+                openLightbox(img.currentSrc || img.getAttribute('src'));
+            }
+        });
+
         cardLinks.forEach((card) => {
+            let holdTimer = null;
+            let isPeeking = false;
+            let startX = 0;
+            let startY = 0;
+
+            card.addEventListener('contextmenu', (e) => e.preventDefault());
+
+            card.addEventListener('touchstart', (e) => {
+                if (e.touches.length !== 1) return;
+                const touch = e.touches[0];
+                startX = touch.clientX;
+                startY = touch.clientY;
+                isPeeking = false;
+
+                holdTimer = setTimeout(() => {
+                    isPeeking = true;
+                    card.classList.add('is-peek');
+                    if (navigator.vibrate) navigator.vibrate(12);
+                }, 220);
+            }, { passive: true });
+
+            card.addEventListener('touchmove', (e) => {
+                if (!holdTimer && !isPeeking) return;
+                const touch = e.touches[0];
+                if (Math.hypot(touch.clientX - startX, touch.clientY - startY) > 10) {
+                    clearTimeout(holdTimer);
+                    holdTimer = null;
+                    isPeeking = false;
+                    card.classList.remove('is-peek');
+                }
+            }, { passive: true });
+
+            const endTouch = () => {
+                clearTimeout(holdTimer);
+                holdTimer = null;
+                if (isPeeking) {
+                    card.classList.remove('is-peek');
+                    setTimeout(() => {
+                        isPeeking = false;
+                    }, 60);
+                }
+            };
+
+            card.addEventListener('touchend', endTouch);
+            card.addEventListener('touchcancel', endTouch);
+
             card.addEventListener('click', (e) => {
                 e.preventDefault();
+                if (isPeeking) return;
                 openProject(card.dataset.project);
             });
         });
@@ -957,6 +1336,21 @@
         });
 
         document.addEventListener('keydown', (e) => {
+            if (lightbox.classList.contains('is-open')) {
+                if (e.key === 'Escape') {
+                    closeLightbox();
+                } else if (e.key === 'ArrowRight') {
+                    renderLightboxImage(currentImgIndex + 1);
+                } else if (e.key === 'ArrowLeft') {
+                    renderLightboxImage(currentImgIndex - 1);
+                } else if (e.key === '+' || e.key === '=') {
+                    setZoom(zoomScale + 0.5);
+                } else if (e.key === '-') {
+                    setZoom(zoomScale - 0.5);
+                }
+                return;
+            }
+
             if (e.key === 'Escape' && modal.classList.contains('is-open')) {
                 closeProject();
             }
@@ -990,7 +1384,7 @@
             const smooth = { x: -200, y: -200 };
             const trail = [];
             const maxTrail = 32;
-            let orbRadius = 8;
+            let orbRadius = 20;
             let time = 0;
 
             window.addEventListener('mousemove', (e) => {
@@ -1002,7 +1396,7 @@
                 mouse.y = e.clientY;
                 mouse.active = true;
 
-                const target = e.target.closest('a, button, .card-link, #eye-trigger');
+                const target = e.target.closest('a, button, .card-link, #eye-trigger, .pt-brand-card img, .pt-poster-item, .project-slides-wrap img');
                 mouse.hovering = Boolean(target);
             });
 
@@ -1068,7 +1462,7 @@
                     smooth.x += (mouse.x - smooth.x) * 0.35;
                     smooth.y += (mouse.y - smooth.y) * 0.35;
 
-                    const targetRadius = mouse.hovering ? 13 : 8;
+                    const targetRadius = mouse.hovering ? 26 : 20;
                     orbRadius += (targetRadius - orbRadius) * 0.18;
 
                     trail.push({ x: smooth.x, y: smooth.y, life: 1 });
